@@ -1,0 +1,2 @@
+Place your avatar image here as "avatar.jpg" (130x130 or larger, square crop).
+The app uses ui-avatars.com as a fallback if the image is missing.
