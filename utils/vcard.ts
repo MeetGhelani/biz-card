@@ -61,7 +61,14 @@ export function saveContact(c: ContactData): void {
     const currentUrl = window.location.href.split("?")[0];
     const fallbackUrl = `${currentUrl}?downloadVcf=true`;
     const intentUri = buildAndroidIntentURI(c, fallbackUrl);
-    window.location.href = intentUri;
+
+    // Chrome on Android only allows intent:// navigation via anchor click,
+    // not window.location.href assignment (blocked as non-gesture navigation).
+    const a = document.createElement("a");
+    a.href = intentUri;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   } else {
     downloadVCard(c);
   }
