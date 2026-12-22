@@ -31,16 +31,43 @@ export function downloadVCard(c: ContactData): void {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export function saveContact(c: ContactData): void {
-  const isAndroid = /Android/i.test(navigator.userAgent);
+export async function saveContact(c: ContactData): Promise<void> {
+  const ua = navigator.userAgent;
+  const isIOS =
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+
+  if (isIOS) {
+    // iOS Safari intercepts text/vcard responses and opens "Add to Contacts" directly.
+    window.location.href = "/api/contact.vcf";
+    return;
+  }
 
   if (isAndroid) {
-    // Android Chrome: navigate to the API route that serves the VCF with
-    // Content-Disposition: inline — this triggers the OS "Open with" chooser
-    // which shows the Contacts app, instead of a file download dialog.
-    // intent:// URIs are blocked by Chrome 90+ from JavaScript.
+    // Web Share API with a File triggers Android's native share sheet.
+    // The user taps their Contacts app → it opens the "New Contact" screen directly.
+    const vcf = generateVCard(c);
+    const file = new File([vcf], c.vcfFilename, { type: "text/vcard" });
+
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `${c.firstName} ${c.lastName}`,
+        });
+        return;
+      } catch {
+        // User dismissed the share sheet — do nothing.
+        return;
+      }
+    }
+
+    // Older Android browser without file sharing support — fall back to API route.
     window.location.href = "/api/contact.vcf";
-  } else {
-    downloadVCard(c);
+    return;
   }
+
+  // Desktop: blob download.
+  downloadVCard(c);
 }
