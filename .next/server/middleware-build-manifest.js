@@ -1,22 +1,54 @@
-self.__BUILD_MANIFEST = {
-  "polyfillFiles": [
-    "static/chunks/polyfills.js"
-  ],
-  "devFiles": [],
-  "ampDevFiles": [],
-  "lowPriorityFiles": [],
-  "rootMainFiles": [
-    "static/chunks/webpack.js",
-    "static/chunks/main-app.js"
-  ],
-  "rootMainFilesTree": {},
+globalThis.__BUILD_MANIFEST = {
   "pages": {
     "/_app": []
   },
-  "ampFirstPages": []
+  "devFiles": [],
+  "polyfillFiles": [
+    "static/chunks/0cz1d0mv5g_q7.js"
+  ],
+  "lowPriorityFiles": [
+    "static/IlrECJ-f4QkJxB3RRV3cI/_buildManifest.js",
+    "static/IlrECJ-f4QkJxB3RRV3cI/_ssgManifest.js",
+    "static/IlrECJ-f4QkJxB3RRV3cI/_clientMiddlewareManifest.js"
+  ],
+  "rootMainFiles": [
+    "static/chunks/1yao06bulhi7y.js",
+    "static/chunks/12g4414_g8sw9.js",
+    "static/chunks/303d653eu-nqs.js",
+    "static/chunks/turbopack-2lihmh2pdnr2x.js"
+  ],
+  "rootMainFilesTree": {},
+  "pagesChunkGroupBootstrapParams": {
+    "/page": {
+      "otherChunks": [
+        "static/chunks/1yao06bulhi7y.js",
+        "static/chunks/12g4414_g8sw9.js",
+        "static/chunks/303d653eu-nqs.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    },
+    "/_not-found/page": {
+      "otherChunks": [
+        "static/chunks/1yao06bulhi7y.js",
+        "static/chunks/12g4414_g8sw9.js",
+        "static/chunks/303d653eu-nqs.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    },
+    "/_global-error/page": {
+      "otherChunks": [
+        "static/chunks/1yao06bulhi7y.js",
+        "static/chunks/12g4414_g8sw9.js",
+        "static/chunks/303d653eu-nqs.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    }
+  },
+  "chunkLoadingGlobal": "TURBOPACK"
 };
-self.__BUILD_MANIFEST.lowPriorityFiles = [
-"/static/" + process.env.__NEXT_BUILD_ID + "/_buildManifest.js",
-,"/static/" + process.env.__NEXT_BUILD_ID + "/_ssgManifest.js",
-
-];

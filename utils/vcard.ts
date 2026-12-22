@@ -31,44 +31,15 @@ export function downloadVCard(c: ContactData): void {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export function buildAndroidIntentURI(c: ContactData, fallbackUrl: string): string {
-  const params = new URLSearchParams({
-    "S.name": `${c.firstName} ${c.lastName}`,
-    "S.phone": c.phone.mobileTel,
-    "S.secondary_phone": c.phone.officeTel,
-    "S.email": c.email,
-    "S.company": c.companyFull,
-    "S.job_title": c.designation
-      .split(" ")
-      .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
-      .join(" "),
-    "S.postal": c.address,
-    "S.notes": `Website: ${c.website}`,
-    "S.browser_fallback_url": fallbackUrl,
-  });
-
-  const paramStr = Array.from(params.entries())
-    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-    .join(";");
-
-  return `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;${paramStr};end`;
-}
-
 export function saveContact(c: ContactData): void {
   const isAndroid = /Android/i.test(navigator.userAgent);
 
   if (isAndroid) {
-    const currentUrl = window.location.href.split("?")[0];
-    const fallbackUrl = `${currentUrl}?downloadVcf=true`;
-    const intentUri = buildAndroidIntentURI(c, fallbackUrl);
-
-    // Chrome on Android only allows intent:// navigation via anchor click,
-    // not window.location.href assignment (blocked as non-gesture navigation).
-    const a = document.createElement("a");
-    a.href = intentUri;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    // Android Chrome: navigate to the API route that serves the VCF with
+    // Content-Disposition: inline — this triggers the OS "Open with" chooser
+    // which shows the Contacts app, instead of a file download dialog.
+    // intent:// URIs are blocked by Chrome 90+ from JavaScript.
+    window.location.href = "/api/contact.vcf";
   } else {
     downloadVCard(c);
   }

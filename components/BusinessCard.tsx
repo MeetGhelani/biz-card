@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useCallback, useState, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import {
   Phone,
@@ -13,7 +12,7 @@ import {
   Linkedin,
 } from "lucide-react";
 import contactData from "@/data/contactData";
-import { saveContact, downloadVCard } from "@/utils/vcard";
+import { saveContact } from "@/utils/vcard";
 
 // ── WhatsApp SVG icon ────────────────────────────────────────────────────────
 const WhatsAppIcon = () => (
@@ -51,21 +50,6 @@ function Toast({ message, visible }: { message: string; visible: boolean }) {
       {message}
     </div>
   );
-}
-
-// ── VCF param watcher (must be inside Suspense) ──────────────────────────────
-function VcfParamWatcher() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (searchParams.get("downloadVcf") === "true") {
-      downloadVCard(contactData);
-      router.replace("/");
-    }
-  }, [searchParams, router]);
-
-  return null;
 }
 
 // ── Main card ────────────────────────────────────────────────────────────────
@@ -108,17 +92,12 @@ export default function BusinessCard() {
 
   return (
     <>
-      <Suspense fallback={null}>
-        <VcfParamWatcher />
-      </Suspense>
-
       <div className="min-h-screen bg-[#FDF8EE] flex items-center justify-center py-8 px-4">
         <div className="w-full max-w-[480px] bg-white rounded-2xl shadow-md overflow-hidden">
           {/* ── Header ── */}
           <div className="flex flex-col items-center pt-8 pb-5 px-6 border-b border-gray-100">
             {/* Brand logo + name */}
             <div className="flex items-center gap-3 mb-5">
-              {/* Geometric emblem */}
               <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
                 <rect x="1" y="1" width="36" height="36" stroke="#C59B1B" strokeWidth="1.5" rx="2" />
                 <line x1="19" y1="1" x2="19" y2="37" stroke="#C59B1B" strokeWidth="1" />
@@ -167,32 +146,21 @@ export default function BusinessCard() {
 
           {/* ── Quick Action Buttons ── */}
           <div className="flex justify-center gap-4 py-5 px-4 border-b border-gray-100">
-            {/* Phone */}
             <ActionButton href={`tel:${c.phone.mobileTel}`} label="Phone">
               <Phone className="w-5 h-5" />
             </ActionButton>
-
-            {/* WhatsApp */}
             <ActionButton href={c.whatsapp} label="WhatsApp" external>
               <WhatsAppIcon />
             </ActionButton>
-
-            {/* Message */}
             <ActionButton href={`sms:${c.phone.mobileTel}`} label="Message">
               <MessageSquare className="w-5 h-5" />
             </ActionButton>
-
-            {/* Email */}
             <ActionButton href={`mailto:${c.email}`} label="Email">
               <Mail className="w-5 h-5" />
             </ActionButton>
-
-            {/* WeChat */}
             <ActionButton onClick={handleWeChat} label="WeChat">
               <WeChatIcon />
             </ActionButton>
-
-            {/* Share */}
             <ActionButton onClick={handleShare} label="Share">
               <ShareIcon />
             </ActionButton>
@@ -200,7 +168,6 @@ export default function BusinessCard() {
 
           {/* ── Contact Info Grid ── */}
           <div className="px-4 py-4 space-y-3">
-            {/* Row 1: Office + Mobile */}
             <div className="grid grid-cols-2 gap-3">
               <InfoCard
                 icon={<Phone className="w-4 h-4 text-[#C59B1B]" />}
@@ -215,8 +182,6 @@ export default function BusinessCard() {
                 href={`tel:${c.phone.mobileTel}`}
               />
             </div>
-
-            {/* Row 2: LinkedIn + Email */}
             <div className="grid grid-cols-2 gap-3">
               <InfoCard
                 icon={<Linkedin className="w-4 h-4 text-[#C59B1B]" />}
@@ -232,8 +197,6 @@ export default function BusinessCard() {
                 href={`mailto:${c.email}`}
               />
             </div>
-
-            {/* Row 3: Website (half width left) */}
             <div className="grid grid-cols-2 gap-3">
               <InfoCard
                 icon={<Globe className="w-4 h-4 text-[#C59B1B]" />}
@@ -243,8 +206,6 @@ export default function BusinessCard() {
                 external
               />
             </div>
-
-            {/* Row 4: Address (full width) */}
             <InfoCard
               icon={<MapPin className="w-4 h-4 text-[#C59B1B]" />}
               label="Address"
@@ -281,8 +242,7 @@ interface ActionButtonProps {
 }
 
 function ActionButton({ href, onClick, label, external, children }: ActionButtonProps) {
-  const cls =
-    "flex flex-col items-center gap-1.5 cursor-pointer select-none group";
+  const cls = "flex flex-col items-center gap-1.5 cursor-pointer select-none group";
   const btn = (
     <div className="w-11 h-11 rounded-full bg-[#C59B1B] hover:bg-[#B08815] active:bg-[#9A7510] flex items-center justify-center text-white transition-colors duration-150 shadow-sm">
       {children}
